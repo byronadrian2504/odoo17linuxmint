@@ -1,0 +1,49 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: odoo-db
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - odoo-net
+
+  odoo:
+    build: .
+    container_name: odoo17
+    depends_on:
+      - db
+    ports:
+      - "8090:8069"
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ./addons:/mnt/extra-addons
+      - ./config/odoo.conf:/etc/odoo.conf
+    command: ["--config=/etc/odoo.conf"]
+    networks:
+      - odoo-net
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: odoo-pgadmin
+    depends_on:
+      - db
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@odoo.com
+      PGADMIN_DEFAULT_PASSWORD: odoo
+    ports:
+      - "5050:80"
+    networks:
+      - odoo-net
+
+volumes:
+  db-data:
+  odoo-data:
+
+networks:
+  odoo-net:
